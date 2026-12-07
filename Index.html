@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NIST CSF 2.0 SMB Compliance &amp; Breach Triage Engine | Jordan Leishman</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-alt: #1f2630;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --accent-soft: rgba(88, 166, 255, 0.14);
+      --green: #3fb950;
+      --green-soft: rgba(63, 185, 80, 0.15);
+      --yellow: #d29922;
+      --yellow-soft: rgba(210, 153, 34, 0.15);
+      --orange: #db6d28;
+      --orange-soft: rgba(219, 109, 40, 0.15);
+      --red: #f85149;
+      --red-soft: rgba(248, 81, 73, 0.15);
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 48px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(88, 166, 255, 0.35);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 4px;
+    }
+
+    .repo-link {
+      color: var(--text);
+      text-decoration: none;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: border-color 0.15s;
+    }
+
+    .repo-link:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Score Summary Bar */
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin: 4px 0;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--green);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .btn-sm {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-sm:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Pillar Accordion / Cards */
+    .pillar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .pillar-header {
+      padding: 14px 18px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pillar-title {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .pillar-pill {
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .control-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+
+    .control-row:last-child { border-bottom: none; }
+    .control-row:hover { background: rgba(255, 255, 255, 0.02); }
+
+    .control-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 3px;
+      accent-color: var(--green);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .control-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 3px;
+    }
+
+    .control-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 1px 7px;
+      border-radius: 5px;
+    }
+
+    .control-name { font-weight: 600; font-size: 0.95rem; }
+    .control-owner { font-size: 0.78rem; color: var(--muted); }
+    .control-desc { font-size: 0.88rem; color: var(--muted); }
+
+    /* Incident Triage Engine */
+    .triage-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 820px) {
+      .triage-layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 14px 0 6px;
+    }
+
+    select {
+      width: 100%;
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+    }
+
+    .scenario-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .scenario-btn {
+      text-align: left;
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 13px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .scenario-btn:hover, .scenario-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .tier-banner {
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      border: 1px solid;
+    }
+
+    .tier-1 { background: var(--red-soft); border-color: var(--red); color: #ffa198; }
+    .tier-2 { background: var(--orange-soft); border-color: var(--orange); color: #ffa657; }
+    .tier-3 { background: var(--yellow-soft); border-color: var(--yellow); color: #e3b341; }
+    .tier-4 { background: var(--green-soft); border-color: var(--green); color: #7ee787; }
+
+    .tier-title { font-size: 1.12rem; font-weight: 700; margin-bottom: 4px; }
+
+    .triage-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 520px) {
+      .triage-grid { grid-template-columns: 1fr; }
+    }
+
+    .mini-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .mini-box span {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .mini-box strong { font-size: 0.93rem; }
+
+    .action-steps {
+      list-style: none;
+      counter-reset: step;
+    }
+
+    .action-steps li {
+      counter-increment: step;
+      position: relative;
+      padding-left: 32px;
+      margin-bottom: 11px;
+      font-size: 0.92rem;
+    }
+
+    .action-steps li::before {
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: 1px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Risk Matrix Table */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      background: var(--surface-alt);
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .pill-crit { color: var(--red); font-weight: 700; }
+    .pill-high { color: var(--orange); font-weight: 700; }
+    .pill-mod { color: var(--yellow); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <span class="badge">NIST CSF 2.0 · Interactive GRC &amp; Incident Triage Engine</span>
+        <h1>SMB Compliance Checklist &amp; Breach Response Tool</h1>
+        <p class="subtitle">Built by Jordan Leishman · Governance, Risk &amp; Compliance Portfolio (15–75 Employee Remote/Hybrid Baseline)</p>
+      </div>
+      <a class="repo-link" href="https://github.com/jordanleishman71/nist-csf-2.0-smb-compliance-kit" target="_blank" rel="noopener">View GitHub Repo &rarr;</a>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('triage', this)">1. Incident &amp; Breach Triage Engine</button>
+      <button class="tab-btn" onclick="switchTab('checklist', this)">2. Interactive NIST CSF 2.0 Scorer</button>
+      <button class="tab-btn" onclick="switchTab('risks', this)">3. Qualitative Risk Matrix</button>
+    </div>
+
+    <!-- TAB 1: INCIDENT TRIAGE ENGINE -->
+    <section id="tab-triage" class="panel active">
+      <div class="triage-layout">
+        <div class="card">
+          <h2>Select or Classify an Occurrence</h2>
+          <p class="subtitle">Pick a preset scenario or adjust the data &amp; encryption parameters below to determine the required Tier 1–4 response.</p>
+
+          <label class="field-label">Quick Preset Scenarios</label>
+          <div class="scenario-list" id="preset-buttons"></div>
+
+          <label class="field-label" for="data-tier">Dataset Classification Involved (ID.AM-07)</label>
+          <select id="data-tier" onchange="evaluateCustomTriage()">
+            <option value="non-pii">Tier 1–2: Public or Internal Non-PII (SKU logs, SOPs, route tables)</option>
+            <option value="pii-contained">Tier 3: Confidential PII — Known Vendor / Confirmed Unopened &amp; Deleted</option>
+            <option value="device-encrypted">Tier 3/4: Lost/Stolen Device — Verified Active AES-256 Encryption</option>
+            <option value="pii-exposed" selected>Tier 3–4: Unencrypted PII / SSNs / Financial Records Exposed or Exfiltrated</option>
+          </select>
+
+          <label class="field-label" for="actor-type">Threat / Exposure Vector</label>
+          <select id="actor-type" onchange="evaluateCustomTriage()">
+            <option value="blocked">Blocked by Technical Control (MFA / Email Gateway)</option>
+            <option value="internal-error">Accidental Internal or Trusted-Partner Misdelivery</option>
+            <option value="lost-device">Physical Loss or Theft of Corporate Endpoint</option>
+            <option value="active-intrusion" selected>Confirmed External Intrusion, BEC, or Ransomware</option>
+          </select>
+        </div>
+
+        <div class="card" id="triage-output">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: NIST CSF 2.0 INTERACTIVE CHECKLIST -->
+    <section id="tab-checklist" class="panel">
+      <div class="score-grid">
+        <div class="stat-card">
+          <div class="stat-label">Overall CSF 2.0 Readiness</div>
+          <div class="stat-value" id="overall-pct">0%</div>
+          <div class="subtitle" id="overall-count">0 of 23 controls implemented</div>
+          <div class="progress-track"><div class="progress-fill" id="overall-bar"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Maturity Tier</div>
+          <div class="stat-value" id="maturity-tier">Baseline</div>
+          <div class="subtitle" id="maturity-desc">Target &ge; 85% for SMB audit readiness</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Open Remediation Items</div>
+          <div class="stat-value" id="open-count">0</div>
+          <div class="subtitle">Assigned to sprint backlog</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <span class="subtitle">Click any control row to toggle implementation status and recalculate live readiness:</span>
+        <div class="btn-group">
+          <button class="btn-sm" onclick="setBaselinePreset()">Reset to Repo Baseline (17/23)</button>
+          <button class="btn-sm" onclick="toggleAllControls(true)">Check All (100%)</button>
+          <button class="btn-sm" onclick="toggleAllControls(false)">Clear All (0%)</button>
+        </div>
+      </div>
+
+      <div id="pillars-container"></div>
+    </section>
+
+    <!-- TAB 3: QUALITATIVE RISK MATRIX -->
+    <section id="tab-risks" class="panel">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Risk ID</th>
+              <th>Threat Scenario</th>
+              <th>CSF Functions</th>
+              <th>L &times; I</th>
+              <th>Priority</th>
+              <th>Primary Mitigating Controls</th>
+              <th>Target SLA</th>
+            </tr>
+          </thead>
+          <tbody id="risk-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const CONTROLS = [
+      {
+        pillar: "1. GOVERN (GV) — Organizational Context, Risk Strategy & Policy",
+        items: [
+          { id: "GV.OC-01", name: "Organizational Context", owner: "Operations / GRC", desc: "Document core business processes, statutory breach obligations, and critical third-party dependencies.", done: true },
+          { id: "GV.RM-01", name: "Risk Management Strategy", owner: "Leadership / GRC", desc: "Define formal risk appetite thresholds and executive sign-off criteria for high/critical exceptions.", done: true },
+          { id: "GV.RR-01", name: "Roles & Responsibilities", owner: "IT / Operations", desc: "Assign named primary and backup owners for identity governance, backup verification, and breach escalation.", done: true },
+          { id: "GV.PO-01", name: "Policy & SOP Governance", owner: "GRC / HR", desc: "Enforce annual Acceptable Use Policy (AUP), Password/MFA Policy, and Data Retention Standard with signed acknowledgments.", done: true },
+          { id: "GV.SC-01", name: "Supply Chain Risk (TPRM)", owner: "GRC / Procurement", desc: "Maintain centralized SaaS/vendor inventory; require SOC 2 Type II or security questionnaires for PII/financial vendors.", done: false }
+        ]
+      },
+      {
+        pillar: "2. IDENTIFY (ID) — Asset Management, Data Lineage & Risk Assessment",
+        items: [
+          { id: "ID.AM-01", name: "Hardware Asset Inventory", owner: "IT Admin", desc: "Maintain automated MDM/EDR registry of all corporate laptops, mobile devices, and network appliances.", done: true },
+          { id: "ID.AM-02", name: "Software & SaaS Inventory", owner: "IT / Operations", desc: "Catalog all licensed software, cloud workspaces, and API integrations; decommission Shadow IT quarterly.", done: false },
+          { id: "ID.AM-07", name: "Data Classification & Lineage", owner: "Data Governance", desc: "Classify datasets (Public, Internal, Confidential/PII, Restricted/Financial) and map storage locations.", done: true },
+          { id: "ID.RA-01", name: "Vulnerability Management", owner: "IT / Security", desc: "Run weekly vulnerability scans; patch Critical (CVSS 9.0+) flaws within 72 hours and High within 14 days.", done: false }
+        ]
+      },
+      {
+        pillar: "3. PROTECT (PR) — Identity, Data Security & Platform Hardening",
+        items: [
+          { id: "PR.AA-01", name: "Identity & MFA Enforcement", owner: "IT Admin", desc: "Enforce phishing-resistant MFA (FIDO2/authenticator app; no SMS fallback) across SSO, email, payroll, and cloud.", done: true },
+          { id: "PR.AA-05", name: "Least Privilege & RBAC", owner: "IT / HR", desc: "Enforce Role-Based Access Control (RBAC); revoke departed employee tokens within 1 hour of HR offboarding notice.", done: true },
+          { id: "PR.AT-01", name: "Security Awareness Training", owner: "GRC / HR", desc: "Conduct onboarding and quarterly phishing simulations + data-handling training with 100% tracking.", done: false },
+          { id: "PR.DS-01", name: "Data-at-Rest & Transit Encryption", owner: "IT Admin", desc: "Enforce AES-256 full-disk encryption (BitLocker/FileVault) on endpoints and TLS 1.2+ for external transfers.", done: true },
+          { id: "PR.PS-01", name: "Endpoint & Email Hardening", owner: "IT / Security", desc: "Deploy EDR agents on all endpoints and configure SPF, DKIM, and DMARC (p=reject) on email domains.", done: true }
+        ]
+      },
+      {
+        pillar: "4. DETECT (DE) — Continuous Monitoring & Anomaly Triage",
+        items: [
+          { id: "DE.CM-01", name: "Network & Auth Log Monitoring", owner: "Security Ops", desc: "Centralize SSO login logs, firewall events, and cloud audit trails into a log vault with 90-day hot retention.", done: false },
+          { id: "DE.CM-09", name: "Anomalous Behavior Alerts", owner: "Security Ops", desc: "Alert on impossible-travel logins, mass file downloads, mailbox forwarding rule creation, and privilege escalation.", done: true },
+          { id: "DE.AE-02", name: "Alert Triage & Classification", owner: "SOC / GRC", desc: "Triage high-severity alerts within 30 minutes using the standardized Tier 1–4 Event vs. Breach decision tree.", done: true }
+        ]
+      },
+      {
+        pillar: "5. RESPOND (RS) — Incident Containment, Forensics & Notification",
+        items: [
+          { id: "RS.MA-01", name: "Incident Response Playbooks", owner: "GRC / Security", desc: "Maintain containment playbooks for BEC/phishing, ransomware, lost endpoints, and accidental PII disclosure.", done: true },
+          { id: "RS.MI-01", name: "Containment & Eradication", owner: "IT / Security", desc: "Isolate compromised hosts via EDR, revoke active OAuth/session tokens, and rotate affected credentials.", done: true },
+          { id: "RS.CO-02", name: "Regulatory & Stakeholder Notice", owner: "Legal / GRC", desc: "Track statutory state/federal breach notifi
