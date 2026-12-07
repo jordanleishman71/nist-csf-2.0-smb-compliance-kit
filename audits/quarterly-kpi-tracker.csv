@@ -1,0 +1,10 @@
+Metric_ID,KPI_Name,NIST_CSF_Mapping,Target_Threshold,Q1_Actual,Q2_Actual,Q3_Actual,Q4_Actual,Status,Control_Owner
+KPI-01,Phishing_Resistant_MFA_Coverage_Pct,PR.AA-01,100.0%,98.2%,100.0%,100.0%,100.0%,Compliant,IT_Admin
+KPI-02,Offboarded_Account_Revocation_Under_1Hr_Pct,PR.AA-05,100.0%,95.0%,100.0%,100.0%,100.0%,Compliant,IT_HR
+KPI-03,Critical_CVE_Patch_SLA_Under_72Hrs_Pct,ID.RA-01,95.0%,88.0%,92.5%,96.0%,97.5%,Compliant,IT_Security
+KPI-04,Endpoint_AES256_Encryption_Coverage_Pct,PR.DS-01,100.0%,100.0%,100.0%,100.0%,100.0%,Compliant,IT_Admin
+KPI-05,Employee_AUP_Signed_Acknowledgment_Pct,GV.PO-01,100.0%,96.0%,100.0%,100.0%,100.0%,Compliant,GRC_HR
+KPI-06,Tier3_Tier4_SaaS_Vendors_With_SOC2_Review_Pct,GV.SC-01,90.0%,75.0%,82.0%,88.0%,92.0%,Compliant,GRC_Procurement
+KPI-07,Quarterly_Phishing_Simulation_Click_Rate_Pct,PR.AT-01,<5.0%,8.4%,6.1%,4.5%,3.8%,Compliant,GRC_HR
+KPI-08,High_Severity_Alert_Triage_Under_30Min_Pct,DE.AE-02,95.0%,91.0%,94.0%,96.5%,98.0%,Compliant,SOC_GRC
+KPI-09,Immutable_Backup_Sandbox_Restore_Drill,RC.RP-03,Pass,Pass,Pass,Pass,Pass,Compliant,IT_Operations
